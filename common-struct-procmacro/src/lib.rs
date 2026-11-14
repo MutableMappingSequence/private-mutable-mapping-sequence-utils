@@ -16,16 +16,16 @@ pub fn common_struct(attr: TokenStream, item: TokenStream) -> TokenStream {
     };
 
     let mut enable_serde = false;
-    let mut enable_pub = false;
+    let mut enable_public = false;
 
     for arg in &args {
         match arg.to_string().as_str() {
             "serde" => enable_serde = true,
-            "pub" => enable_pub = true,
+            "public" => enable_public = true,
             other => {
                 return syn::Error::new(
                     arg.span(),
-                    format!("Unknown option `{other}`. Available options: `serde` and `pub`"),
+                    format!("Unknown option `{other}`. Available options: `serde` and `public`"),
                 )
                 .to_compile_error()
                 .into();
@@ -33,17 +33,17 @@ pub fn common_struct(attr: TokenStream, item: TokenStream) -> TokenStream {
         }
     }
 
-    if enable_pub {
-        let pub_vis: Visibility = parse_quote!(pub);
+    if enable_public {
+        let public_vis: Visibility = parse_quote!(pub);
         match &mut input.fields {
             Fields::Named(fields) => {
                 for field in &mut fields.named {
-                    field.vis = pub_vis.clone();
+                    field.vis = public_vis.clone();
                 }
             }
             Fields::Unnamed(fields) => {
                 for field in &mut fields.unnamed {
-                    field.vis = pub_vis.clone();
+                    field.vis = public_vis.clone();
                 }
             }
             Fields::Unit => {}
